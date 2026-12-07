@@ -1,0 +1,97 @@
+---
+
+title: "ida_script"
+author: "Jens Laigaard"
+date: "2025-04-16"
+output: html_document
+
+---
+
+## Load packages
+```{r}
+library(meta)
+library(tidyverse)
+library(here)
+library(readxl)
+```
+
+
+## Load data
+```{r}
+df <- read_excel(here("data", "morphine_post_data_25.10.06.xlsx"))
+head(df)
+summary(df)
+
+df$comparator <- factor(df$comparator)
+
+# NB: _i is morphine
+#     _c is COMPARATOR
+```
+
+
+### 0-6h opioid consumption - NOT POSSIBLE
+
+### 0-24h opioid consumption - NOT POSSIBLE
+
+### 0-2h pain - NOT POSSIBLE
+
+### 3-8h pain - NOT POSSIBLE
+
+### 18-24h pain - NOT POSSIBLE
+
+### Nausea
+```{r}
+nausea_df <- df[!is.na(df$nausea_analysed_i),]
+
+meta_nausea <- metabin(data = nausea_df,
+                  subgroup = comparator,
+                  event.e = nausea_events_i,
+                  n.e = nausea_analysed_i,
+                  event.c = nausea_events_c,
+                  n.c = nausea_analysed_c,
+                  method.tau = "SJ",
+                  common = T,
+                  random = T,
+                  studlab = nausea_df$name, # trial labels,
+                  level = 0.95, # CI for each study
+                  level.comb = 0.95) #CI for overall estimate(s)
+
+png(file = here("plots", "morphine_post_nausea.jpeg"),
+    width = 3600, height = 1600, res = 300)
+
+forest.meta(meta_nausea, # Forest plot
+            subgroup.name = "",
+            studlab = T,
+            layout = "RevMan5",
+            col.square = "grey",
+            col.square.lines = "black",
+            col.subgroup = "black",
+            col.study = "grey",
+            test.overall = T,
+            fs.study = 10,
+            lty.common = 0, # No lines from overall estimates
+            lty.random = 0,
+            overall = F,
+            overall.hetstat = F,
+            test.subgroup = F,
+            digits = 2,
+            digits.sd = 2,
+            allstudies = F,,
+            label.e = "Morphine",
+            label.c = "Comparator",
+            label.left = "Favours morphine",
+            label.right = "Favours comparator",
+            text.common = "Total (fixed-effect, 95% CI)",
+            text.random = "Total (random-effects, 95% CI)",
+            text.w.common = "fixed",
+            label.test.overall.common = "Test for overall effect (fixed-effect): ",
+            leftcols = c("studlab", "event.e","n.e","event.c","n.c", "effect","ci","w.fixed","w.random"),
+            leftlabs = c("Opioid comparator", "Events", "n", "Events", "n", "RR", "[95% CI]", "Wt(fixed)", "Wt(random)"),
+            text.addline1 = "\nForest plot of the meta-analysis of the number of patients with postoperative nausea",
+            ff.addline = "bold")
+
+dev.off()
+
+remove(nausea_df)
+```
+

@@ -1,0 +1,276 @@
+---
+
+title: "ida_script"
+author: "Jens Laigaard"
+date: "2025-04-16"
+output: html_document
+
+---
+
+## Load packages
+```{r}
+library(meta)
+library(tidyverse)
+library(here)
+library(readxl)
+```
+
+
+## Load data
+```{r}
+df <- read_excel(here("data", "sufentanil_intra_data_25.10.06.xlsx"))
+head(df)
+summary(df)
+
+df$comparator <- factor(df$comparator)
+
+# NB: _i is sufentanil
+#     _c is COMPARATOR
+```
+
+
+### 0-6h opioid consumption - NOT POSSIBLE
+
+### 0-24h opioid consumption - NOT POSSIBLE
+
+### 0-2h pain
+```{r}
+df0_2_pain <- df[!is.na(df$'0_2h_pain_analysed_i'),]
+
+# Create meta-analysis object
+meta_0_2_pain <- metacont(data = df0_2_pain,
+         subgroup = comparator,
+         n.e = df0_2_pain$'0_2h_pain_analysed_i',
+         mean.e = df0_2_pain$'0_2h_pain_mean_i',
+         sd.e = df0_2_pain$'0_2h_pain_sd_i',
+         n.c = df0_2_pain$'0_2h_pain_analysed_c',
+         mean.c = df0_2_pain$'0_2h_pain_mean_c',
+         sd.c = df0_2_pain$'0_2h_pain_sd_c',
+         sm = "MD",
+         studlab = df0_2_pain$name, # trial labels
+         common = T, # fixed-effect model
+         random = T, # random-effect model
+         method.tau = "SJ", # "SJ" is the most conservative
+         overall = F, # No overall estimate
+         level = 0.95, # CI for each study
+         level.comb = 0.95) # CI for overall estimate(s) 
+
+# Generate forest plot
+png(file = here("plots", "sufentanil_intra_0_to_2h_pain.jpeg"),
+    width = 7200, height = 2000, res = 600)
+
+forest.meta(meta_0_2_pain, # Forest plot
+            subgroup.name = "",
+            studlab = T,
+            layout = "RevMan5",
+            col.square = "grey",
+            col.square.lines = "black",
+            col.subgroup = "black",
+            col.study = "grey",
+            xlim = c(-5, 5),
+            fs.study = 10,
+            lty.common = 0, # No lines from overall estimates
+            lty.random = 0,
+            overall = F,
+            overall.hetstat = F,
+            test.subgroup = F,
+            digits = 2,
+            digits.sd = 2,
+            allstudies = F,
+            label.e = "Sufentanil",
+            label.c = "Comparator",
+            label.left = "Favours sufentanil",
+            label.right = "Favours comparator",
+            text.common = "Total (fixed-effect, 95% CI)",
+            text.random = "Total (random-effects, 95% CI)",
+            text.w.common = "fixed",
+            label.test.overall.common = "Test for overall effect (fixed-effect): ",
+            leftcols = c("studlab", "mean.e","sd.e","n.e","mean.c","sd.c","n.c","effect","ci","w.fixed","w.random"),
+            leftlabs = c("Opioid comparator", "Mean", "SD", "n", "Mean", "SD", "n", "MD", "[95% CI]", "Wt(fixed)", "Wt(random)"),
+            text.addline1 = "\nForest plot of the meta-analysis of 0-2 h postoperative pain intensity (in 0-10 NRS scores)",
+            ff.addline = "bold")
+
+dev.off()
+
+remove(df0_2_pain)
+```
+
+### 3-8h pain
+```{r}
+df3_8_pain <- df[!is.na(df$'3_8h_pain_analysed_i'),]
+
+# Create meta-analysis object
+meta_3_8_pain <- metacont(data = df3_8_pain,
+         subgroup = comparator,
+         n.e = df3_8_pain$'3_8h_pain_analysed_i',
+         mean.e = df3_8_pain$'3_8h_pain_mean_i',
+         sd.e = df3_8_pain$'3_8h_pain_sd_i',
+         n.c = df3_8_pain$'3_8h_pain_analysed_c',
+         mean.c = df3_8_pain$'3_8h_pain_mean_c',
+         sd.c = df3_8_pain$'3_8h_pain_sd_c',
+         sm = "MD",
+         studlab = df3_8_pain$name, # trial labels
+         common = T, # fixed-effect model
+         random = T, # random-effect model
+         method.tau = "SJ", # "SJ" is the most conservative
+         overall = F, # No overall estimate
+         level = 0.95, # CI for each study
+         level.comb = 0.95) # CI for overall estimate(s) 
+
+# Generate forest plot
+png(file = here("plots", "sufentanil_intra_3_to_8h_pain.jpeg"),
+    width = 7200, height = 2000, res = 600)
+
+forest.meta(meta_3_8_pain, # Forest plot
+            subgroup.name = "",
+            studlab = T,
+            layout = "RevMan5",
+            col.square = "grey",
+            col.square.lines = "black",
+            col.subgroup = "black",
+            col.study = "grey",
+            xlim = c(-5, 5),
+            fs.study = 10,
+            lty.common = 0, # No lines from overall estimates
+            lty.random = 0,
+            overall = F,
+            overall.hetstat = F,
+            test.subgroup = F,
+            digits = 2,
+            digits.sd = 2,
+            allstudies = F,
+            label.e = "Sufentanil",
+            label.c = "Comparator",
+            label.left = "Favours sufentanil",
+            label.right = "Favours comparator",
+            text.common = "Total (fixed-effect, 95% CI)",
+            text.random = "Total (random-effects, 95% CI)",
+            text.w.common = "fixed",
+            label.test.overall.common = "Test for overall effect (fixed-effect): ",
+            leftcols = c("studlab", "mean.e","sd.e","n.e","mean.c","sd.c","n.c","effect","ci","w.fixed","w.random"),
+            leftlabs = c("Opioid comparator", "Mean", "SD", "n", "Mean", "SD", "n", "MD", "[95% CI]", "Wt(fixed)", "Wt(random)"),
+            text.addline1 = "\nForest plot of the meta-analysis of 3-8 h postoperative pain intensity (in 0-10 NRS scores)",
+            ff.addline = "bold")
+
+dev.off()
+
+remove(df3_8_pain)
+```
+
+### 18-24h pain
+```{r}
+df18_24_pain <- df[!is.na(df$'18_24h_pain_analysed_i'),]
+
+# Create meta-analysis object
+meta_18_24_pain <- metacont(data = df18_24_pain,
+         subgroup = comparator,
+         n.e = df18_24_pain$'18_24h_pain_analysed_i',
+         mean.e = df18_24_pain$'18_24h_pain_mean_i',
+         sd.e = df18_24_pain$'18_24h_pain_sd_i',
+         n.c = df18_24_pain$'18_24h_pain_analysed_c',
+         mean.c = df18_24_pain$'18_24h_pain_mean_c',
+         sd.c = df18_24_pain$'18_24h_pain_sd_c',
+         sm = "MD",
+         studlab = df18_24_pain$name, # trial labels
+         common = T, # fixed-effect model
+         random = T, # random-effect model
+         method.tau = "SJ", # "SJ" is the most conservative
+         overall = F, # No overall estimate
+         level = 0.95, # CI for each study
+         level.comb = 0.95) # CI for overall estimate(s) 
+
+# Generate forest plot
+png(file = here("plots", "sufentanil_intra_18_to_24h_pain.jpeg"),
+    width = 7200, height = 1800, res = 600)
+
+forest.meta(meta_18_24_pain, # Forest plot
+            subgroup.name = "",
+            studlab = T,
+            layout = "RevMan5",
+            col.square = "grey",
+            col.square.lines = "black",
+            col.subgroup = "black",
+            col.study = "grey",
+            xlim = c(-5, 5),
+            fs.study = 10,
+            lty.common = 0, # No lines from overall estimates
+            lty.random = 0,
+            overall = F,
+            overall.hetstat = F,
+            test.subgroup = F,
+            digits = 2,
+            digits.sd = 2,
+            allstudies = F,
+            label.e = "Sufentanil",
+            label.c = "Comparator",
+            label.left = "Favours sufentanil",
+            label.right = "Favours comparator",
+            text.common = "Total (fixed-effect, 95% CI)",
+            text.random = "Total (random-effects, 95% CI)",
+            text.w.common = "fixed",
+            label.test.overall.common = "Test for overall effect (fixed-effect): ",
+            leftcols = c("studlab", "mean.e","sd.e","n.e","mean.c","sd.c","n.c","effect","ci","w.fixed","w.random"),
+            leftlabs = c("Opioid comparator", "Mean", "SD", "n", "Mean", "SD", "n", "MD", "[95% CI]", "Wt(fixed)", "Wt(random)"),
+            text.addline1 = "\nForest plot of the meta-analysis of 18-24 h postoperative pain intensity (in 0-10 NRS scores)",
+            ff.addline = "bold")
+
+dev.off()
+
+remove(df18_24_pain)
+```
+
+### Nausea
+```{r}
+nausea_df <- df[!is.na(df$nausea_analysed_i),]
+
+meta_nausea <- metabin(data = nausea_df,
+                  subgroup = comparator,
+                  event.e = nausea_events_i,
+                  n.e = nausea_analysed_i,
+                  event.c = nausea_events_c,
+                  n.c = nausea_analysed_c,
+                  method.tau = "SJ",
+                  common = T,
+                  random = T,
+                  studlab = nausea_df$name, # trial labels,
+                  level = 0.95, # CI for each study
+                  level.comb = 0.95) #CI for overall estimate(s)
+
+png(file = here("plots", "sufentanil_intra_nausea.jpeg"),
+    width = 3600, height = 1600, res = 300)
+
+forest.meta(meta_nausea, # Forest plot
+            subgroup.name = "",
+            studlab = T,
+            layout = "RevMan5",
+            col.square = "grey",
+            col.square.lines = "black",
+            col.subgroup = "black",
+            col.study = "grey",
+            test.overall = T,
+            fs.study = 10,
+            lty.common = 0, # No lines from overall estimates
+            lty.random = 0,
+            overall = F,
+            overall.hetstat = F,
+            test.subgroup = F,
+            digits = 2,
+            digits.sd = 2,
+            allstudies = F,,
+            label.e = "Sufentanil",
+            label.c = "Comparator",
+            label.left = "Favours sufentanil",
+            label.right = "Favours comparator",
+            text.common = "Total (fixed-effect, 95% CI)",
+            text.random = "Total (random-effects, 95% CI)",
+            text.w.common = "fixed",
+            label.test.overall.common = "Test for overall effect (fixed-effect): ",
+            leftcols = c("studlab", "event.e","n.e","event.c","n.c", "effect","ci","w.fixed","w.random"),
+            leftlabs = c("Opioid comparator", "Events", "n", "Events", "n", "RR", "[95% CI]", "Wt(fixed)", "Wt(random)"),
+            text.addline1 = "\nForest plot of the meta-analysis of the number of patients with postoperative nausea",
+            ff.addline = "bold")
+
+dev.off()
+
+remove(nausea_df)
+```
